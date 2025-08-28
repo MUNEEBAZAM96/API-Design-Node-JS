@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course API Tester - Full Stack Testing</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+      margin: 0; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 24px; 
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+      color: white;
+    }
+    .header h1 { 
+      margin: 0 0 8px; 
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin: 0;
+    }
+    .grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); 
+      gap: 24px; 
+    }
+    .card { 
+      background: white; 
+      border-radius: 16px; 
+      padding: 24px; 
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+    }
+    .card h2 { 
+      margin: 0 0 20px; 
+      font-size: 1.4rem;
+      color: #2d3748;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+    }
+    label { 
+      display: block; 
+      font-size: 0.9rem; 
+      color: #4a5568; 
+      margin: 12px 0 6px; 
+      font-weight: 600;
+    }
+    input, select, textarea { 
+      width: 100%; 
+      padding: 12px; 
+      border: 2px solid #e2e8f0; 
+      border-radius: 8px; 
+      font-size: 14px; 
+      transition: border-color 0.2s;
+      background: #f7fafc;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      background: white;
+    }
+    textarea { 
+      min-height: 80px; 
+      resize: vertical;
+    }
+    button { 
+      margin-top: 16px; 
+      padding: 12px 20px; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white; 
+      border: none; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-weight: 600;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    button:hover { 
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+    }
+    button:disabled { 
+      background: #a0aec0; 
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .row { 
+      display: flex; 
+      gap: 12px; 
+      margin-bottom: 12px;
+    }
+    .row > * { flex: 1; }
+    .muted { 
+      color: #718096; 
+      font-size: 0.9rem; 
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    pre { 
+      padding: 16px; 
+      background: #1a202c; 
+      color: #e2e8f0; 
+      border-radius: 8px; 
+      overflow: auto; 
+      font-size: 12px; 
+      margin-top: 16px;
+      border: 1px solid #2d3748;
+      max-height: 200px;
+    }
+    .token { 
+      word-break: break-all; 
+      background: #f7fafc; 
+      border: 2px solid #e2e8f0; 
+      border-radius: 8px; 
+      padding: 12px; 
+      font-family: monospace;
+      font-size: 11px;
+      margin-top: 12px;
+      color: #4a5568;
+    }
+    .status-bar {
+      background: #2d3748;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      text-align: center;
+      font-weight: 500;
+    }
+    .success { border-left: 4px solid #48bb78; }
+    .error { border-left: 4px solid #f56565; }
+    .info { border-left: 4px solid #4299e1; }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-group button {
+      margin: 0;
+      flex: 1;
+      min-width: 120px;
+    }
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+      margin: 24px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🚀 Course API Tester</h1>
+      <p>Full Stack Testing Interface for Authentication, Products & Updates</p>
+    </div>
+
+    <div class="status-bar" id="statusBar">
+      Server: <strong id="serverBase">Connecting...</strong> | Status: <span id="connectionStatus">Checking...</span>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>🔐 Authentication</h2>
+        <div class="muted">Create new users and sign in to get JWT tokens</div>
+        
+        <label>Username</label>
+        <input id="createUsername" placeholder="Enter username" />
+        <label>Password</label>
+        <input id="createPassword" type="password" placeholder="Enter password" />
+        <button onclick="createUser()">Create User</button>
+        <pre id="createUserResult"></pre>
+        
+        <div class="section-divider"></div>
+        
+        <label>Username</label>
+        <input id="signinUsername" placeholder="Enter username" />
+        <label>Password</label>
+        <input id="signinPassword" type="password" placeholder="Enter password" />
+        <button onclick="signIn()">Sign In</button>
+        <pre id="signinResult"></pre>
+        
+        <div class="section-divider"></div>
+        
+        <div>
+          <p class="muted">Current JWT Token</p>
+          <div class="token" id="tokenDisplay">No token available</div>
+          <div class="btn-group">
+            <button onclick="clearToken()">Clear Token</button>
+            <button onclick="copyToken()">Copy Token</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>👤 User Management</h2>
+        <div class="muted">Test user-related endpoints and authentication</div>
+        
+        <div class="btn-group">
+          <button onclick="me()">Get Current User</button>
+          <button onclick="getUsers()">Get All Users</button>
+        </div>
+        <pre id="userResult"></pre>
+      </div>
+
+      <div class="card">
+        <h2>📦 Products</h2>
+        <div class="muted">Manage products with full CRUD operations</div>
+        
+        <label>New Product Name</label>
+        <input id="productName" placeholder="Enter product name" />
+        <button onclick="createProduct()">Create Product</button>
+        <button onclick="listProducts()">List My Products</button>
+        
+        <div class="section-divider"></div>
+        
+        <div class="row">
+          <input id="productId" placeholder="Product ID" />
+          <button onclick="getProduct()">Get One</button>
+        </div>
+        
+        <div class="section-divider"></div>
+        
+        <div class="row">
+          <input id="productIdUpdate" placeholder="Product ID" />
+          <input id="productNameUpdate" placeholder="New name" />
+        </div>
+        <button onclick="updateProduct()">Update Product</button>
+        
+        <div class="section-divider"></div>
+        
+        <div class="row">
+          <input id="productIdDelete" placeholder="Product ID" />
+          <button onclick="deleteProduct()">Delete Product</button>
+        </div>
+        
+        <pre id="productResult"></pre>
+      </div>
+
+      <div class="card">
+        <h2>🔄 Updates</h2>
+        <div class="muted">Manage product updates and status tracking</div>
+        
+        <label>Title</label>
+        <input id="updateTitle" placeholder="Update title" />
+        <label>Body</label>
+        <textarea id="updateBody" placeholder="Update description"></textarea>
+        
+        <div class="row">
+          <input id="updateProductId" placeholder="Product ID (must own)" />
+          <select id="updateStatus">
+            <option value="IN_PROGRESS">🚧 In Progress</option>
+            <option value="SHIPPED">✅ Shipped</option>
+            <option value="DEPRECATED">❌ Deprecated</option>
+          </select>
+        </div>
+        
+        <input id="updateVersion" placeholder="Version (optional)" />
+        <button onclick="createUpdate()">Create Update</button>
+        <button onclick="listUpdates()">List Updates</button>
+        
+        <div class="section-divider"></div>
+        
+        <div class="row">
+          <input id="singleUpdateId" placeholder="Update ID" />
+          <button onclick="getUpdate()">Get Update</button>
+        </div>
+        
+        <div class="section-divider"></div>
+        
+        <div class="row">
+          <input id="updateIdEdit" placeholder="Update ID" />
+          <input id="updateTitleEdit" placeholder="Title (optional)" />
+        </div>
+        
+        <textarea id="updateBodyEdit" placeholder="Body (optional)"></textarea>
+        
+        <div class="row">
+          <select id="updateStatusEdit">
+            <option value="">-- Status (optional) --</option>
+            <option value="IN_PROGRESS">🚧 In Progress</option>
+            <option value="SHIPPED">✅ Shipped</option>
+            <option value="DEPRECATED">❌ Deprecated</option>
+          </select>
+          <input id="updateVersionEdit" placeholder="Version (optional)" />
+        </div>
+        
+        <div class="btn-group">
+          <button onclick="editUpdate()">Update</button>
+          <button onclick="removeUpdate()">Delete</button>
+        </div>
+        
+        <input id="updateIdDelete" placeholder="Update ID to delete" />
+        
+        <pre id="updateResult"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin
+    document.getElementById('serverBase').textContent = API
+    let token = localStorage.getItem('jwt_token') || ''
+
+    function setToken(newToken) {
+      token = newToken || ''
+      if (token) localStorage.setItem('jwt_token', token)
+      else localStorage.removeItem('jwt_token')
+      document.getElementById('tokenDisplay').textContent = token || 'No token available'
+      updateConnectionStatus()
+    }
+    
+    function updateConnectionStatus() {
+      const status = token ? '🔐 Authenticated' : '🔓 Not Authenticated'
+      document.getElementById('connectionStatus').textContent = status
+    }
+    
+    function copyToken() {
+      if (token) {
+        navigator.clipboard.writeText(token)
+        alert('Token copied to clipboard!')
+      }
+    }
+    
+    setToken(token)
+
+    function headers(json=true) {
+      const h = {}
+      if (json) h['Content-Type'] = 'application/json'
+      if (token) h['Authorization'] = `Bearer ${token}`
+      return h
+    }
+
+    // Auth
+    async function createUser() {
+      const username = document.getElementById('createUsername').value
+      const password = document.getElementById('createPassword').value
+      const out = document.getElementById('createUserResult')
+      try {
+        const res = await fetch(`${API}/user`, { method: 'POST', headers: headers(), body: JSON.stringify({ username, password }) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    async function signIn() {
+      const username = document.getElementById('signinUsername').value
+      const password = document.getElementById('signinPassword').value
+      const out = document.getElementById('signinResult')
+      try {
+        const res = await fetch(`${API}/signin`, { method: 'POST', headers: headers(), body: JSON.stringify({ username, password }) })
+        const data = await res.json()
+        if (data.token) setToken(data.token)
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    function clearToken() { 
+      setToken('') 
+      document.getElementById('signinResult').textContent = ''
+      document.getElementById('userResult').textContent = ''
+      document.getElementById('productResult').textContent = ''
+      document.getElementById('updateResult').textContent = ''
+    }
+
+    // User
+    async function me() {
+      const out = document.getElementById('userResult')
+      try {
+        const res = await fetch(`${API}/user`, { headers: headers(false) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    async function getUsers() {
+      const out = document.getElementById('userResult')
+      try {
+        const res = await fetch(`${API}/users`, { headers: headers(false) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    // Products
+    async function createProduct() {
+      const out = document.getElementById('productResult')
+      const name = document.getElementById('productName').value
+      try {
+        const res = await fetch(`${API}/api/product`, { method: 'POST', headers: headers(), body: JSON.stringify({ name }) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    async function listProducts() {
+      const out = document.getElementById('productResult')
+      try {
+        const res = await fetch(`${API}/api/product`, { headers: headers(false) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    async function getProduct() {
+      const out = document.getElementById('productResult')
+      const id = document.getElementById('productId').value
+      try {
+        const res = await fetch(`${API}/api/product/${id}`, { headers: headers(false) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    async function updateProduct() {
+      const out = document.getElementById('productResult')
+      const id = document.getElementById('productIdUpdate').value
+      const name = document.getElementById('productNameUpdate').value
+      try {
+        const res = await fetch(`${API}/api/product/${id}`, { method: 'PUT', headers: headers(), body: JSON.stringify({ name }) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    async function deleteProduct() {
+      const out = document.getElementById('productResult')
+      const id = document.getElementById('productIdDelete').value
+      try {
+        const res = await fetch(`${API}/api/product/${id}`, { method: 'DELETE', headers: headers(false) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    // Updates
+    async function createUpdate() {
+      const out = document.getElementById('updateResult')
+      const title = document.getElementById('updateTitle').value
+      const body = document.getElementById('updateBody').value
+      const status = document.getElementById('updateStatus').value
+      const version = document.getElementById('updateVersion').value
+      const productId = document.getElementById('updateProductId').value
+      try {
+        const res = await fetch(`${API}/api/update`, { method: 'POST', headers: headers(), body: JSON.stringify({ title, body, status, version, productId }) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    async function listUpdates() {
+      const out = document.getElementById('updateResult')
+      try {
+        const res = await fetch(`${API}/api/update`, { headers: headers(false) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    async function getUpdate() {
+      const out = document.getElementById('updateResult')
+      const id = document.getElementById('singleUpdateId').value
+      try {
+        const res = await fetch(`${API}/api/update/${id}`, { headers: headers(false) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    async function editUpdate() {
+      const out = document.getElementById('updateResult')
+      const id = document.getElementById('updateIdEdit').value
+      const title = document.getElementById('updateTitleEdit').value || undefined
+      const body = document.getElementById('updateBodyEdit').value || undefined
+      const status = document.getElementById('updateStatusEdit').value || undefined
+      const version = document.getElementById('updateVersionEdit').value || undefined
+      try {
+        const res = await fetch(`${API}/api/update/${id}`, { method: 'PUT', headers: headers(), body: JSON.stringify({ title, body, status, version }) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+
+    async function removeUpdate() {
+      const out = document.getElementById('updateResult')
+      const id = document.getElementById('updateIdDelete').value
+      try {
+        const res = await fetch(`${API}/api/update/${id}`, { method: 'DELETE', headers: headers(false) })
+        const data = await res.json()
+        out.textContent = JSON.stringify(data, null, 2)
+        out.className = res.ok ? 'success' : 'error'
+      } catch (e) { 
+        out.textContent = e.message 
+        out.className = 'error'
+      }
+    }
+  </script>
+</body>
+</html>
