@@ -25,6 +25,16 @@ app.get('/', (req: Request, res: Response) => {
   res.json({ message: 'API Server is running!' })
 })
 
+// Health check route (for Render deployment)
+app.get('/health', (req: Request, res: Response) => {
+  res.status(200).json({ 
+    status: "OK", 
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    environment: process.env.NODE_ENV || 'development'
+  });
+});
+
 // Auth routes (public)
 app.post('/user', createNewUser)
 app.post('/signin', signin)

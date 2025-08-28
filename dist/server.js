@@ -23,6 +23,15 @@ app.use(express_1.default.static(path_1.default.join(__dirname, '../public')));
 app.get('/', (req, res) => {
     res.json({ message: 'API Server is running!' });
 });
+// Health check route (for Render deployment)
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        status: "OK",
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime(),
+        environment: process.env.NODE_ENV || 'development'
+    });
+});
 // Auth routes (public)
 app.post('/user', user_1.createNewUser);
 app.post('/signin', user_1.signin);

@@ -306,6 +306,40 @@ curl -X POST http://localhost:3001/api/update \
   }'
 ```
 
+## 🚀 Deployment
+
+### Render Deployment
+
+This project is configured for easy deployment to Render. See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed instructions.
+
+**Quick Deploy:**
+1. Push your code to GitHub
+2. Connect your repository to Render
+3. Create a PostgreSQL database
+4. Deploy your web service
+
+**Production Environment Variables:**
+```env
+NODE_ENV=production
+PORT=10000
+JWT_SECRET=[auto-generated]
+DATABASE_URL=[from-render-postgres]
+```
+
+### Local Production Testing
+
+Test your production build locally:
+```bash
+# Build the project
+npm run build
+
+# Start production server
+npm start
+
+# Test health endpoint
+curl http://localhost:3001/health
+```
+
 ## 🐛 Troubleshooting
 
 ### Common Issues
